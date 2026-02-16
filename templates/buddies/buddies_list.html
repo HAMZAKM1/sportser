@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Buddies{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <h2 class="text-light mb-3">Your Buddies</h2>
+
+  <!-- Search buddies -->
+  <div class="mb-3">
+    <input type="text" id="buddySearch" class="form-control" placeholder="Search buddies..." onkeyup="filterBuddies()">
+  </div>
+
+  <div class="row" id="buddiesContainer">
+    {% for buddy in buddies %}
+      <div class="col-md-4 mb-3 buddy-card">
+        <div class="card bg-dark text-light p-3 shadow-lg" style="backdrop-filter: blur(12px); border-radius: 15px;">
+          {% if buddy.sender.profile_image %}
+            <img src="{{ buddy.sender.profile_image.url }}" alt="{{ buddy.sender.username }}" class="rounded-circle mx-auto d-block mb-2" width="80" height="80">
+          {% else %}
+            <img src="{% static 'images/default_profile.png' %}" alt="Profile" class="rounded-circle mx-auto d-block mb-2" width="80" height="80">
+          {% endif %}
+
+          <h5 class="text-center">{{ buddy.sender.username }}</h5>
+          <p class="text-center text-muted small">{{ buddy.sender.bio|default:"No bio yet." }}</p>
+
+          <div class="d-flex justify-content-between mt-3">
+            <a href="{% url 'chat' buddy.sender.id %}" class="btn btn-sm btn-success w-50 me-1">Message</a>
+            <a href="{% url 'remove_buddy' buddy.id %}" class="btn btn-sm btn-danger w-50 ms-1"
+               onclick="return confirm('Are you sure you want to remove this buddy?');">Remove</a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-light">You have no buddies yet. Send buddy requests to start connecting!</p>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Search/filter script -->
+<script>
+function filterBuddies() {
+  const input = document.getElementById('buddySearch');
+  const filter = input.value.toLowerCase();
+  const cards = document.querySelectorAll('#buddiesContainer .buddy-card');
+
+  cards.forEach(card => {
+    const name = card.querySelector('h5').textContent.toLowerCase();
+    card.style.display = name.includes(filter) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

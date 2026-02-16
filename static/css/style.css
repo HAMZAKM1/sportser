@@ -1,0 +1,194 @@
+/* =====================================
+   GLOBAL STYLES
+===================================== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  background: #0a0a0a;
+  color: #eee;
+  min-height: 100vh;
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+/* =====================================
+   BACKGROUND VIDEO
+===================================== */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background: url('/static/images/sports-bg.jpg') no-repeat center center/cover;
+  opacity: 0.2;
+  z-index: -1;
+}
+
+/* =====================================
+   CARDS / GLASSMORPHISM
+===================================== */
+.card {
+  border-radius: 15px;
+  backdrop-filter: blur(10px) saturate(150%);
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  background-color: rgba(20,20,20,0.6);
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.7);
+}
+
+/* =====================================
+   BUTTONS
+===================================== */
+.btn-primary {
+  background: linear-gradient(135deg, #ff416c, #ff4b2b);
+  border: none;
+  transition: 0.3s;
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #ff4b2b, #ff416c);
+  transform: scale(1.05);
+}
+
+.btn-success {
+  background: linear-gradient(135deg, #00c6ff, #0072ff);
+  border: none;
+  transition: 0.3s;
+}
+
+.btn-success:hover {
+  background: linear-gradient(135deg, #0072ff, #00c6ff);
+  transform: scale(1.05);
+}
+
+.btn-warning {
+  background: #f59e0b;
+  border: none;
+  transition: 0.3s;
+}
+
+.btn-warning:hover {
+  transform: scale(1.05);
+}
+
+/* =====================================
+   NAVBAR / SIDEBAR
+===================================== */
+.navbar {
+  backdrop-filter: blur(10px) saturate(150%);
+  background-color: rgba(20,20,20,0.8) !important;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.5);
+}
+
+/* =====================================
+   HEADINGS
+===================================== */
+h2, h3, h4, h5 {
+  color: #fff;
+  text-shadow: 1px 1px 5px rgba(0,0,0,0.7);
+}
+
+/* =====================================
+   FORMS
+===================================== */
+input, textarea, select {
+  background-color: rgba(0,0,0,0.6);
+  border: 1px solid #555;
+  color: #fff;
+  border-radius: 10px;
+  padding: 10px;
+  transition: 0.3s;
+}
+
+input:focus, textarea:focus {
+  outline: none;
+  border-color: #ff416c;
+  box-shadow: 0 0 10px rgba(255,65,108,0.5);
+}
+
+/* =====================================
+   ALERTS / MESSAGES
+===================================== */
+.alert {
+  backdrop-filter: blur(10px);
+  background-color: rgba(30,30,30,0.7);
+  border-radius: 10px;
+}
+
+/* =====================================
+   CHAT STYLES
+===================================== */
+.badge.bg-primary {
+  background: #ff416c !important;
+  color: #fff;
+}
+
+.badge.bg-secondary {
+  background: #0072ff !important;
+  color: #fff;
+}
+
+/* =====================================
+   LISTS
+===================================== */
+.list-group-item {
+  background-color: rgba(20,20,20,0.6) !important;
+  color: #fff;
+  border: none;
+  margin-bottom: 8px;
+  border-radius: 10px;
+  transition: transform 0.3s;
+}
+
+.list-group-item:hover {
+  transform: translateX(5px);
+  background-color: rgba(255,65,108,0.3) !important;
+}
+
+/* =====================================
+   SCROLLBAR
+===================================== */
+::-webkit-scrollbar {
+  width: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(0,0,0,0.3);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #ff416c;
+  border-radius: 10px;
+}
+
+/* =====================================
+   RESPONSIVE CARDS
+===================================== */
+@media (max-width: 768px) {
+  .card {
+    margin-bottom: 20px;
+  }
+}
+
+/* =====================================
+   ANIMATIONS
+===================================== */
+.fade-in {
+  animation: fadeIn 1s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}

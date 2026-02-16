@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}Match Details{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="card bg-dark text-light shadow-lg glass-card mx-auto"
+       style="max-width: 650px; border-radius: 18px; backdrop-filter: blur(14px); transition: transform 0.3s;"
+       onmouseover="this.style.transform='translateY(-3px) scale(1.01)';"
+       onmouseout="this.style.transform='translateY(0) scale(1)';">
+
+    <h3 class="fw-bold">{{ match.sport }}</h3>
+    <p><strong>Host:</strong> {{ match.host.username }}</p>
+    <p><strong>Location:</strong> {{ match.location }}</p>
+    <p><strong>Date:</strong> {{ match.date|date:"d M Y H:i" }}</p>
+
+    <!-- Players Progress -->
+    <p><strong>Players:</strong> {{ match.players.count }}/{{ match.capacity }}</p>
+    <div class="progress mb-3" style="height:10px;">
+      <div class="progress-bar bg-success" role="progressbar"
+           style="width: {{ match.players.count|divisibleby:match.capacity|floatformat:0 }}%;"
+           aria-valuenow="{{ match.players.count }}" aria-valuemin="0" aria-valuemax="{{ match.capacity }}">
+      </div>
+    </div>
+
+    <!-- Players List -->
+    <h5 class="mt-3">Players List</h5>
+    <ul class="list-group list-group-flush mb-3">
+      {% for player in match.players.all %}
+        <li class="list-group-item bg-dark text-light d-flex align-items-center">
+          {% if player.profile.profile_image %}
+            <img src="{{ player.profile.profile_image.url }}" alt="{{ player.username }}" 
+                 class="rounded-circle me-2" width="35" height="35">
+          {% else %}
+            <i class="fa fa-user-circle fa-2x me-2 text-muted"></i>
+          {% endif %}
+          {{ player.username }}
+        </li>
+      {% empty %}
+        <li class="list-group-item bg-dark text-muted">No players yet.</li>
+      {% endfor %}
+    </ul>
+
+    <!-- Join/Leave Button -->
+    {% if user in match.players.all %}
+      <a href="{% url 'leave_match' match.id %}" 
+         class="btn btn-warning w-100 fw-semibold"
+         style="transition: transform 0.2s;"
+         onmouseover="this.style.transform='scale(1.05)';"
+         onmouseout="this.style.transform='scale(1)';">Leave Match</a>
+    {% else %}
+      <a href="{% url 'join_match' match.id %}" 
+         class="btn btn-success w-100 fw-semibold"
+         style="transition: transform 0.2s;"
+         onmouseover="this.style.transform='scale(1.05)';"
+         onmouseout="this.style.transform='scale(1)';">Join Match</a>
+    {% endif %}
+
+    <!-- Countdown Timer -->
+    <p class="text-center text-info mt-3 mb-0" id="countdown"></p>
+
+    <!-- Optional Map -->
+    <div class="mt-3" style="height:250px;">
+      <iframe
+        src="https://www.google.com/maps?q={{ match.location|urlencode }}&output=embed"
+        width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Countdown Timer
+  const matchDate = new Date("{{ match.date|date:'Y-m-d H:i:s' }}").getTime();
+  const countdownEl = document.getElementById('countdown');
+
+  const timer = setInterval(() => {
+    const now = new Date().getTime();
+    const distance = matchDate - now;
+
+    if(distance < 0){
+      clearInterval(timer);
+      countdownEl.textContent = "Match Started!";
+      return;
+    }
+
+    const days = Math.floor(distance / (1000*60*60*24));
+    const hours = Math.floor((distance % (1000*60*60*24)) / (1000*60*60));
+    const minutes = Math.floor((distance % (1000*60*60)) / (1000*60));
+    const seconds = Math.floor((distance % (1000*60)) / 1000);
+
+    countdownEl.textContent = `Starts in: ${days}d ${hours}h ${minutes}m ${seconds}s`;
+  }, 1000);
+</script>
+{% endblock %}

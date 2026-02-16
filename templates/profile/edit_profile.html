@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Edit Profile{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="card bg-dark text-light shadow-lg glass-card mx-auto"
+       style="max-width: 520px; border-radius: 18px; backdrop-filter: blur(14px);">
+
+    <h3 class="text-center mb-3 fw-bold">Edit Profile</h3>
+    <p class="text-center text-muted small mb-4">Update your account details and profile photo 🖋️</p>
+
+    <form method="post" enctype="multipart/form-data" id="editProfileForm">
+      {% csrf_token %}
+
+      {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <!-- PROFILE IMAGE PREVIEW -->
+      <div class="mb-3">
+        <label class="form-label">Profile Photo</label>
+        <input type="file" name="profile_image" class="form-control" accept="image/*" onchange="previewImage(event)">
+        <img id="preview" class="mt-2 rounded-circle d-none" width="80" height="80"
+             {% if user.profile.profile_image %} src="{{ user.profile.profile_image.url }}" class="d-block"{% endif %}>
+      </div>
+
+      <!-- PASSWORD CHANGE TOGGLE -->
+      <div class="mb-3 form-check">
+        <input class="form-check-input" type="checkbox" id="togglePasswordChange">
+        <label class="form-check-label small" for="togglePasswordChange">Change Password</label>
+      </div>
+
+      <div id="passwordFields" class="d-none">
+        <div class="mb-3">
+          <input type="password" name="password1" placeholder="New Password" class="form-control">
+        </div>
+        <div class="mb-3">
+          <input type="password" name="password2" placeholder="Confirm Password" class="form-control">
+        </div>
+      </div>
+
+      <!-- SUBMIT BUTTON -->
+      <button class="btn btn-success w-100 fw-semibold" id="submitBtn">
+        Save Changes
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+  // IMAGE PREVIEW
+  function previewImage(event) {
+    const img = document.getElementById("preview");
+    img.src = URL.createObjectURL(event.target.files[0]);
+    img.classList.remove("d-none");
+  }
+
+  // PASSWORD TOGGLE
+  const togglePassword = document.getElementById("togglePasswordChange");
+  const passwordFields = document.getElementById("passwordFields");
+  togglePassword.addEventListener("change", () => {
+    passwordFields.classList.toggle("d-none");
+  });
+</script>
+{% endblock %}

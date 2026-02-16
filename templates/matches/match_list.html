@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Matches{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">All Matches</h2>
+    <a href="{% url 'create_match' %}" class="btn btn-success">Create Match</a>
+  </div>
+
+  <div class="row g-4">
+    {% for match in matches %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card bg-dark text-light shadow-lg glass-card p-3"
+             style="border-radius: 18px; transition: transform 0.3s;"
+             onmouseover="this.style.transform='translateY(-5px) scale(1.02)';"
+             onmouseout="this.style.transform='translateY(0) scale(1)';">
+
+          <!-- Match Header -->
+          <h5 class="fw-bold mb-1">
+            <i class="fa fa-futbol me-2"></i>{{ match.sport }}
+          </h5>
+          <p class="mb-1"><i class="fa fa-map-marker-alt me-1"></i>{{ match.location }}</p>
+          <p class="mb-1"><i class="fa fa-calendar-alt me-1"></i>{{ match.date|date:"d M Y H:i" }}</p>
+
+          <!-- Players Progress -->
+          <p class="mb-1"><strong>Players:</strong> {{ match.players.count }}/{{ match.capacity }}</p>
+          <div class="progress mb-2" style="height:8px;">
+            <div class="progress-bar bg-success" role="progressbar"
+                 style="width: {{ match.players.count|floatformat:0|divisibleby:match.capacity|floatformat:0 }}%;"></div>
+          </div>
+
+          <!-- Countdown Timer -->
+          <p class="text-info small mb-2" id="countdown-{{ match.id }}"></p>
+
+          <!-- Action Buttons -->
+          <div class="d-flex gap-2">
+            <a href="{% url 'match_detail' match.id %}" class="btn btn-outline-info btn-sm flex-fill"
+               style="transition: transform 0.2s;"
+               onmouseover="this.style.transform='scale(1.05)';" 
+               onmouseout="this.style.transform='scale(1)';">View</a>
+            {% if user in match.players.all %}
+              <a href="{% url 'leave_match' match.id %}" class="btn btn-warning btn-sm flex-fill"
+                 style="transition: transform 0.2s;"
+                 onmouseover="this.style.transform='scale(1.05)';"
+                 onmouseout="this.style.transform='scale(1)';">Leave</a>
+            {% else %}
+              <a href="{% url 'join_match' match.id %}" class="btn btn-success btn-sm flex-fill"
+                 style="transition: transform 0.2s;"
+                 onmouseover="this.style.transform='scale(1.05)';"
+                 onmouseout="this.style.transform='scale(1)';">Join</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-center text-muted">No matches available.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<script>
+  // Countdown timers for each match
+  {% for match in matches %}
+  const matchDate{{ match.id }} = new Date("{{ match.date|date:'Y-m-d H:i:s' }}").getTime();
+  const countdownEl{{ match.id }} = document.getElementById("countdown-{{ match.id }}");
+
+  const timer{{ match.id }} = setInterval(() => {
+    const now = new Date().getTime();
+    const distance = matchDate{{ match.id }} - now;
+
+    if(distance < 0){
+      clearInterval(timer{{ match.id }});
+      countdownEl{{ match.id }}.textContent = "Match Started!";
+      return;
+    }
+
+    const days = Math.floor(distance / (1000*60*60*24));
+    const hours = Math.floor((distance % (1000*60*60*24)) / (1000*60*60));
+    const minutes = Math.floor((distance % (1000*60*60)) / (1000*60));
+    const seconds = Math.floor((distance % (1000*60)) / 1000);
+
+    countdownEl{{ match.id }}.textContent = `Starts in: ${days}d ${hours}h ${minutes}m ${seconds}s`;
+  }, 1000);
+  {% endfor %}
+</script>
+{% endblock %}

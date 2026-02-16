@@ -1,0 +1,90 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | Sportser</title>
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        body {
+            background: url("{% static 'images/login_bg.jpg' %}") no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Poppins', sans-serif;
+        }
+        .glass-card {
+            background: rgba(20, 20, 20, 0.75);
+            backdrop-filter: blur(12px);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        .form-control {
+            background: rgba(255,255,255,0.05);
+            border: none;
+            color: #fff;
+        }
+        .form-control:focus {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            box-shadow: none;
+            border: 1px solid #28a745;
+        }
+        .btn-login {
+            background-color: #28a745;
+            color: #fff;
+            font-weight: 600;
+        }
+        .btn-login:hover {
+            background-color: #1e7e34;
+        }
+        .text-link a {
+            color: #17a2b8;
+        }
+        .social-btns button {
+            margin: 0 0.3rem;
+        }
+    </style>
+</head>
+<body>
+<div class="d-flex justify-content-center align-items-center vh-100">
+    <div class="glass-card text-light" style="max-width: 400px; width: 100%;">
+        <h3 class="text-center mb-3 fw-bold">Welcome Back!</h3>
+        <p class="text-center text-muted mb-4">Login to Sportser and connect with your sports buddies 🏆</p>
+
+        {% if error %}
+            <div class="alert alert-danger">{{ error }}</div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="mb-3">
+                <input type="text" name="username" class="form-control" placeholder="Username" required>
+            </div>
+            <div class="mb-3">
+                <input type="password" name="password" class="form-control" placeholder="Password" required>
+            </div>
+            <div class="form-check mb-3">
+                <input type="checkbox" name="remember" class="form-check-input" id="rememberMe">
+                <label class="form-check-label" for="rememberMe">Remember me</label>
+            </div>
+            <button type="submit" class="btn btn-login w-100">Login</button>
+        </form>
+
+        <p class="mt-3 text-center text-link">
+            Don't have an account? <a href="{% url 'register' %}">Register</a>
+        </p>
+
+        <hr class="bg-secondary">
+
+        <div class="text-center social-btns">
+            <button class="btn btn-outline-light btn-sm">Login with Google</button>
+            <button class="btn btn-outline-light btn-sm">Login with Facebook</button>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+</body>
+</html>

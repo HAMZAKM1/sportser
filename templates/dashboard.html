@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Welcome Header -->
+  <div class="text-center mb-4">
+    <h2 class="fw-bold">Welcome, {{ user.username }}!</h2>
+    <p class="text-muted">Your sports hub 🏆</p>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card bg-secondary text-light glass-card p-3 text-center shadow-sm">
+        <h5>Buddies</h5>
+        <h2 class="fw-bold">{{ buddies.count }}</h2>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card bg-secondary text-light glass-card p-3 text-center shadow-sm">
+        <h5>Upcoming Matches</h5>
+        <h2 class="fw-bold">{{ upcoming_matches.count }}</h2>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card bg-secondary text-light glass-card p-3 text-center shadow-sm">
+        <h5>Favorite Sports</h5>
+        <h2 class="fw-bold">{{ favorite_sports|length }}</h2>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="d-flex justify-content-center gap-3 mb-4 flex-wrap">
+    <a href="{% url 'match_list' %}" class="btn btn-success btn-lg shadow-sm">View Matches</a>
+    <a href="{% url 'ground_list' %}" class="btn btn-info btn-lg shadow-sm">View Grounds</a>
+    <a href="{% url 'buddies_list' %}" class="btn btn-warning btn-lg shadow-sm">My Buddies</a>
+  </div>
+
+  <!-- Upcoming Matches List -->
+  <h3 class="mb-3">Upcoming Matches</h3>
+  <div class="row g-3">
+    {% for match in upcoming_matches %}
+      <div class="col-md-6">
+        <div class="card bg-dark text-light glass-card p-3 shadow-sm" style="border-radius:12px;">
+          <h5 class="fw-bold">{{ match.sport }}</h5>
+          <p><i class="fa fa-map-marker-alt me-1"></i>{{ match.location }}</p>
+          <p><i class="fa fa-calendar-alt me-1"></i>{{ match.date|date:"d M Y H:i" }}</p>
+          <p><strong>Players:</strong> {{ match.players.count }}/{{ match.capacity }}</p>
+          <div class="d-flex gap-2">
+            <a href="{% url 'match_detail' match.id %}" class="btn btn-outline-info btn-sm flex-fill">View</a>
+            {% if user in match.players.all %}
+              <a href="{% url 'leave_match' match.id %}" class="btn btn-warning btn-sm flex-fill">Leave</a>
+            {% else %}
+              <a href="{% url 'join_match' match.id %}" class="btn btn-success btn-sm flex-fill">Join</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-center text-muted">No upcoming matches.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Optional: Add a small JS for live countdown -->
+<script>
+{% for match in upcoming_matches %}
+const matchTime{{ match.id }} = new Date("{{ match.date|date:'Y-m-d H:i:s' }}").getTime();
+const countdownEl{{ match.id }} = document.createElement('p');
+countdownEl{{ match.id }}.classList.add('text-info','small','mt-1');
+document.querySelectorAll('.card').forEach(card => {
+  if(card.querySelector('h5') && card.querySelector('h5').textContent.includes("{{ match.sport }}")){
+    card.appendChild(countdownEl{{ match.id }});
+  }
+});
+
+setInterval(() => {
+  const now = new Date().getTime();
+  const distance = matchTime{{ match.id }} - now;
+  if(distance < 0){
+    countdownEl{{ match.id }}.textContent = "Match Started!";
+    return;
+  }
+  const days = Math.floor(distance / (1000*60*60*24));
+  const hours = Math.floor((distance % (1000*60*60*24)) / (1000*60*60));
+  const minutes = Math.floor((distance % (1000*60*60)) / (1000*60));
+  const seconds = Math.floor((distance % (1000*60)) / 1000);
+  countdownEl{{ match.id }}.textContent = `Starts in: ${days}d ${hours}h ${minutes}m ${seconds}s`;
+}, 1000);
+{% endfor %}
+</script>
+{% endblock %}

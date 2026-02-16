@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Register | Sportser{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="card bg-dark text-light p-4 mx-auto shadow-lg glass-card"
+       style="max-width: 520px; border-radius: 18px; backdrop-filter: blur(14px);">
+
+    <h3 class="text-center mb-1 fw-bold">Create Account</h3>
+    <p class="text-center text-muted mb-4">Join Sportser & find your sports buddy 🏆</p>
+
+    <form method="post" enctype="multipart/form-data" id="registerForm">
+      {% csrf_token %}
+
+      <!-- Django form -->
+      {{ form.non_field_errors }}
+      {% for field in form %}
+        <div class="mb-3 position-relative">
+          <label class="form-label small">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <!-- PASSWORD STRENGTH -->
+      <div class="mb-3">
+        <label class="form-label small">Password Strength</label>
+        <div class="progress" style="height: 8px;">
+          <div class="progress-bar" id="passwordStrengthBar" style="width:0%"></div>
+        </div>
+        <small id="passwordStrengthText" class="form-text text-muted">Enter a password</small>
+      </div>
+
+      <!-- SHOW/HIDE PASSWORD -->
+      <div class="mb-3 form-check">
+        <input type="checkbox" class="form-check-input" id="showPasswordToggle">
+        <label class="form-check-label small" for="showPasswordToggle">Show Password</label>
+      </div>
+
+      <!-- SPORTS INTERESTS -->
+      <div class="mb-3">
+        <label class="form-label">Sports Interests</label>
+        <div class="d-flex flex-wrap gap-2">
+          {% for sport in "Football,Cricket,Badminton,Tennis,Basketball,Running".split(',') %}
+          <label class="btn btn-outline-light btn-sm sport-btn">
+            <input type="checkbox" name="sports" value="{{ sport }}" hidden>
+            {{ sport }}
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- PROFILE IMAGE PREVIEW -->
+      <div class="mb-3">
+        <label class="form-label">Profile Photo</label>
+        <input type="file" name="profile_image" class="form-control" accept="image/*"
+               onchange="previewImage(event)">
+        <img id="preview" class="mt-2 rounded-circle d-none"
+             width="80" height="80">
+      </div>
+
+      <!-- TERMS -->
+      <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" required>
+        <label class="form-check-label small">
+          I agree to <a href="#" class="text-info">Terms & Conditions</a>
+        </label>
+      </div>
+
+      <!-- SUBMIT -->
+      <button class="btn btn-success w-100 fw-semibold" id="submitBtn">
+        <span id="submitBtnText">Create Account</span>
+        <span id="submitBtnLoader" class="spinner-border spinner-border-sm d-none"></span>
+      </button>
+
+      <!-- LOGIN LINK -->
+      <p class="mt-3 text-center small">
+        Already have an account?
+        <a href="{% url 'login' %}" class="text-info">Login</a>
+      </p>
+
+      <!-- SOCIAL SIGNUP (UI Only) -->
+      <div class="text-center mt-3">
+        <small class="text-muted">Or sign up with:</small>
+        <div class="mt-2 d-flex justify-content-center gap-2">
+          <button class="btn btn-outline-light btn-sm"><i class="fab fa-google"></i> Google</button>
+          <button class="btn btn-outline-light btn-sm"><i class="fab fa-facebook"></i> Facebook</button>
+          <button class="btn btn-outline-light btn-sm"><i class="fab fa-apple"></i> Apple</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- IMAGE PREVIEW & INTERACTIVE SCRIPTS -->
+<script>
+  // Profile Image Preview
+  function previewImage(event) {
+    const img = document.getElementById("preview");
+    img.src = URL.createObjectURL(event.target.files[0]);
+    img.classList.remove("d-none");
+    img.style.transition = "transform 0.3s";
+    img.style.transform = "scale(1.1)";
+    setTimeout(()=> img.style.transform="scale(1)",300);
+  }
+
+  // Sports buttons toggle highlight
+  document.querySelectorAll('.sport-btn input').forEach(input => {
+    input.addEventListener('change', () => {
+      input.parentElement.classList.toggle('btn-success', input.checked);
+      input.parentElement.classList.toggle('btn-outline-light', !input.checked);
+    });
+  });
+
+  // Show/Hide password
+  const passwordField = document.getElementById("id_password"); // Django password field ID
+  const showPasswordToggle = document.getElementById("showPasswordToggle");
+  showPasswordToggle.addEventListener("change", () => {
+    passwordField.type = showPasswordToggle.checked ? "text" : "password";
+  });
+
+  // Password Strength Meter
+  passwordField.addEventListener("input", () => {
+    const val = passwordField.value;
+    const strengthBar = document.getElementById("passwordStrengthBar");
+    const strengthText = document.getElementById("passwordStrengthText");
+    let score = 0;
+    if(val.length>=6) score++;
+    if(/[A-Z]/.test(val)) score++;
+    if(/[0-9]/.test(val)) score++;
+    if(/[\W]/.test(val)) score++;
+    strengthBar.style.width = (score*25) + "%";
+    strengthBar.className = `progress-bar bg-${score<=1?'danger':score==2?'warning':'success'}`;
+    strengthText.textContent = ["Weak","Fair","Good","Strong"][score-1] || "Too Short";
+  });
+
+  // Form submission feedback
+  const form = document.getElementById("registerForm");
+  const submitBtnText = document.getElementById("submitBtnText");
+  const submitBtnLoader = document.getElementById("submitBtnLoader");
+  form.addEventListener("submit", () => {
+    submitBtnText.textContent = "Submitting...";
+    submitBtnLoader.classList.remove("d-none");
+  });
+</script>
+{% endblock %}

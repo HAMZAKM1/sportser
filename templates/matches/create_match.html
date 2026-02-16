@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Create Match{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <div class="card bg-dark text-light shadow-lg glass-card mx-auto" 
+       style="max-width: 500px; border-radius: 18px; backdrop-filter: blur(14px);">
+
+    <h3 class="text-center mb-3 fw-bold">Create Match</h3>
+    <p class="text-center text-muted small mb-4">Fill in match details below ⚽🏀🏏</p>
+
+    <!-- Optional info banner -->
+    <div class="alert alert-info small py-2" role="alert">
+      Please ensure the match date & time are correct. You can invite players after creation.
+    </div>
+
+    <form method="post" id="matchForm">
+      {% csrf_token %}
+      
+      {% for field in form %}
+        <div class="mb-3">
+          <label class="form-label">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <!-- Submit button -->
+      <button class="btn btn-success w-100 fw-semibold" id="submitBtn">
+        <span id="btnText">Create</span>
+        <span id="btnSpinner" class="spinner-border spinner-border-sm d-none"></span>
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Submit button feedback
+  const form = document.getElementById('matchForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const btnText = document.getElementById('btnText');
+  const btnSpinner = document.getElementById('btnSpinner');
+
+  form.addEventListener('submit', () => {
+    btnText.textContent = "Creating...";
+    btnSpinner.classList.remove('d-none');
+  });
+</script>
+{% endblock %}

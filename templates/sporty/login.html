@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+  <div class="card bg-dark text-light p-4 mx-auto shadow-lg glass-card"
+       style="max-width: 400px; border-radius: 18px; backdrop-filter: blur(14px);">
+
+    <h3 class="text-center mb-3 fw-bold">Login</h3>
+    <p class="text-center text-muted mb-4">Welcome back! Login to continue 🏆</p>
+
+    <form method="post" id="loginForm">
+      {% csrf_token %}
+
+      <!-- USERNAME -->
+      <div class="mb-3 position-relative">
+        <input type="text" name="username" class="form-control" placeholder="Username" required>
+      </div>
+
+      <!-- PASSWORD -->
+      <div class="mb-3 position-relative">
+        <input type="password" name="password" class="form-control" placeholder="Password" id="passwordField" required>
+        <span class="position-absolute" style="top:50%; right:12px; transform:translateY(-50%); cursor:pointer;"
+              id="togglePassword"><i class="fa fa-eye text-muted"></i></span>
+      </div>
+
+      <!-- REMEMBER ME -->
+      <div class="form-check mb-3">
+        <input type="checkbox" class="form-check-input" id="rememberMe" name="remember">
+        <label class="form-check-label small" for="rememberMe">Remember Me</label>
+        <a href="{% url 'password_reset' %}" class="text-info float-end small">Forgot Password?</a>
+      </div>
+
+      <!-- SUBMIT -->
+      <button class="btn btn-success w-100 fw-semibold" id="submitBtn">
+        <span id="submitBtnText">Login</span>
+        <span id="submitBtnLoader" class="spinner-border spinner-border-sm d-none"></span>
+      </button>
+
+      <!-- OR SIGN IN WITH -->
+      <div class="text-center mt-3">
+        <small class="text-muted">Or login with:</small>
+        <div class="mt-2 d-flex justify-content-center gap-2">
+          <button type="button" class="btn btn-outline-light btn-sm"><i class="fab fa-google"></i> Google</button>
+          <button type="button" class="btn btn-outline-light btn-sm"><i class="fab fa-facebook"></i> Facebook</button>
+          <button type="button" class="btn btn-outline-light btn-sm"><i class="fab fa-apple"></i> Apple</button>
+        </div>
+      </div>
+
+      <!-- REGISTER LINK -->
+      <p class="mt-3 text-center small">
+        Don't have an account? <a href="{% url 'register' %}" class="text-info">Register</a>
+      </p>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Show/Hide password toggle
+  const passwordField = document.getElementById("passwordField");
+  const togglePassword = document.getElementById("togglePassword");
+  togglePassword.addEventListener("click", () => {
+    if(passwordField.type === "password") {
+      passwordField.type = "text";
+      togglePassword.innerHTML = '<i class="fa fa-eye-slash text-muted"></i>';
+    } else {
+      passwordField.type = "password";
+      togglePassword.innerHTML = '<i class="fa fa-eye text-muted"></i>';
+    }
+  });
+
+  // Form submission feedback
+  const form = document.getElementById("loginForm");
+  const submitBtnText = document.getElementById("submitBtnText");
+  const submitBtnLoader = document.getElementById("submitBtnLoader");
+  form.addEventListener("submit", () => {
+    submitBtnText.textContent = "Logging in...";
+    submitBtnLoader.classList.remove("d-none");
+  });
+</script>
+
+{% endblock %}

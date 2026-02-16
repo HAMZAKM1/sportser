@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Chat{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h3 class="text-center mb-3">Chat with {{ other_user.username }}</h3>
+
+  <div class="card bg-dark text-light p-3 mx-auto shadow-lg"
+       style="max-width: 600px; backdrop-filter: blur(14px); border-radius: 15px;">
+
+    <!-- Chat messages -->
+    <div id="chatBox" style="max-height: 400px; overflow-y:auto; padding:5px;">
+      {% for msg in messages_list %}
+        {% if msg.sender == user %}
+          <div class="d-flex justify-content-end mb-2">
+            <div class="text-end">
+              <div class="badge bg-primary p-2 rounded" style="animation: fadeIn 0.3s;">
+                {{ msg.text }}
+              </div>
+              <small class="text-muted d-block mt-1">{{ msg.timestamp|date:"H:i" }}</small>
+            </div>
+          </div>
+        {% else %}
+          <div class="d-flex justify-content-start mb-2">
+            <div class="text-start">
+              <div class="badge bg-secondary p-2 rounded" style="animation: fadeIn 0.3s;">
+                {{ msg.text }}
+              </div>
+              <small class="text-muted d-block mt-1">{{ msg.timestamp|date:"H:i" }}</small>
+            </div>
+          </div>
+        {% endif %}
+      {% empty %}
+        <p class="text-center text-muted">No messages yet. Say hi!</p>
+      {% endfor %}
+    </div>
+
+    <!-- Chat input -->
+    <form method="post" class="d-flex mt-2" id="chatForm">
+      {% csrf_token %}
+      {{ form.text }}
+      <button class="btn btn-success ms-2" id="sendBtn"><i class="fa fa-paper-plane"></i></button>
+    </form>
+
+    <!-- Optional file upload -->
+    <div class="mt-2">
+      <label for="fileUpload" class="btn btn-outline-light btn-sm">
+        <i class="fa fa-paperclip"></i> Attach
+      </label>
+      <input type="file" id="fileUpload" hidden>
+    </div>
+
+  </div>
+</div>
+
+<!-- Chat Scripts -->
+<script>
+  const chatBox = document.getElementById("chatBox");
+  const chatForm = document.getElementById("chatForm");
+  const sendBtn = document.getElementById("sendBtn");
+  const inputField = chatForm.querySelector('input[name="text"]');
+
+  // Auto-scroll to bottom
+  function scrollToBottom() {
+    chatBox.scrollTop = chatBox.scrollHeight;
+  }
+  scrollToBottom();
+
+  // Send message on Enter
+  inputField.addEventListener("keypress", function(e){
+    if(e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendBtn.click();
+    }
+  });
+
+  // Fade-in animation for messages
+  const style = document.createElement('style');
+  style.innerHTML = `
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+  `;
+  document.head.appendChild(style);
+</script>
+
+{% endblock %}

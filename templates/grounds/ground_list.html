@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Grounds{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-4 text-center">All Grounds</h2>
+  <div class="row g-4">
+    {% for ground in grounds %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card bg-dark text-light shadow-lg glass-card" 
+             style="border-radius: 15px; overflow:hidden; transition: transform 0.3s;"
+             onmouseover="this.style.transform='translateY(-5px) scale(1.02)';"
+             onmouseout="this.style.transform='translateY(0) scale(1)';">
+
+          {% if ground.image %}
+            <img src="{{ ground.image.url }}" class="card-img-top" style="height:200px; object-fit:cover;" loading="lazy">
+          {% endif %}
+
+          <div class="card-body">
+            <h5 class="card-title fw-bold">{{ ground.name }}</h5>
+            <p class="mb-1"><i class="fa fa-map-marker-alt me-1"></i>{{ ground.location }}</p>
+            <span class="badge bg-success mb-2">$ {{ ground.price_per_hour }}/hr</span>
+
+            {% if ground.rating %}
+              <div class="mb-2">
+                {% for i in "12345" %}
+                  {% if forloop.counter <= ground.rating %}
+                    <i class="fa fa-star text-warning"></i>
+                  {% else %}
+                    <i class="fa fa-star text-muted"></i>
+                  {% endif %}
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            <div class="d-flex gap-2 mt-2">
+              <a href="{% url 'ground_detail' ground.id %}" class="btn btn-outline-info btn-sm flex-fill"
+                 style="transition: transform 0.2s;" 
+                 onmouseover="this.style.transform='scale(1.05)';" 
+                 onmouseout="this.style.transform='scale(1)';">View</a>
+              <a href="{% url 'book_ground' ground.id %}" class="btn btn-success btn-sm flex-fill"
+                 style="transition: transform 0.2s;" 
+                 onmouseover="this.style.transform='scale(1.05)';" 
+                 onmouseout="this.style.transform='scale(1)';">Book</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <p class="text-center text-muted">No grounds available.</p>
+    {% endfor %}
+  </div>
+</div>
+
+{% endblock %}
